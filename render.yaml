@@ -1,0 +1,13 @@
+services:
+  - type: worker
+    name: telegramautomation-runtime
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port 10000
+    envVars:
+      - key: WORKER_URL
+        sync: false
+      - key: SERVICE_API_KEY
+        sync: false
+      - key: POLL_SECONDS
+        value: "30"

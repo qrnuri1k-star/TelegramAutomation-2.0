@@ -1,0 +1,14 @@
+КОРОТКО: ЧТО ДЕЛАТЬ
+
+1. Скачайте и распакуйте архив.
+2. Загрузите все файлы из распакованной папки в новый репозиторий GitHub.
+3. Вернитесь в открытую страницу Render → New Worker.
+4. Выберите этот репозиторий.
+5. Build Command: pip install -r requirements.txt
+6. Start Command: uvicorn main:app --host 0.0.0.0 --port 10000
+7. В Environment добавьте WORKER_URL и SERVICE_API_KEY.
+   WORKER_URL = https://telegramautomation.qr-nuri1k.workers.dev
+   SERVICE_API_KEY = существующий секрет из Cloudflare (само значение никому не отправляйте).
+8. Запустите сервис и проверьте логи.
+
+ВАЖНО: это безопасная стартовая версия. Она проверяет связь с Worker, но пока НЕ подключает Telegram-аккаунты, НЕ выполняет QR-вход и НЕ отправляет сообщения. Для этого сначала нужно добавить защищённое хранилище пользовательских Telethon-сессий.

@@ -1,2 +1,43 @@
-# TelegramAutomation-2.0
-TelegramAutomation 2.0 Cloud Runtime
+# TelegramAutomation 2.0 — Render runtime (безопасная базовая сборка)
+
+Это запускаемый базовый Python-сервис для отдельного процесса Render. Он:
+- поднимает HTTP-сервис и `/health`;
+- проверяет защищённый внутренний health endpoint Cloudflare Worker;
+- не содержит токенов и пользовательских Telegram-сессий;
+- не отправляет сообщения и не выполняет QR-авторизацию.
+
+## Почему отправка пока выключена
+
+В текущей D1-схеме есть только `session_secret_ref`, но нет готового защищённого хранилища Telethon-сессий и процедуры выдачи/отзыва этих секретов. Нельзя безопасно сохранять session string в D1, GitHub или обычном файле проекта. Поэтому отправка и QR намеренно выключены. Это не готовый полный перенос старого `main(6).py`.
+
+## Загрузка через GitHub
+
+1. Распакуйте архив на компьютере.
+2. Создайте новый пустой репозиторий GitHub.
+3. Загрузите в корень репозитория все файлы и папки из архива.
+4. Не добавляйте `.env` и реальные ключи. Файл `.env.example` содержит только пример.
+
+## Создание Background Worker в Render
+
+1. На странице Render выберите **New + → Background Worker**.
+2. Подключите созданный GitHub-репозиторий.
+3. Runtime: Python.
+4. Build Command: `pip install -r requirements.txt`
+5. Start Command: `uvicorn main:app --host 0.0.0.0 --port 10000`
+6. В Environment добавьте:
+   - `WORKER_URL` = `https://telegramautomation.qr-nuri1k.workers.dev`
+   - `SERVICE_API_KEY` = значение уже настроенного Cloudflare Worker secret `SERVICE_API_KEY`
+   - `POLL_SECONDS` = `30`
+7. Сохраните и запустите Worker.
+
+Важно: `SERVICE_API_KEY` добавляйте только в Environment Render. Не отправляйте его в чат и не помещайте в GitHub.
+
+## Проверка
+
+После запуска откройте логи Render. Внутренний HTTP endpoint `/health` показывает состояние процесса и результат проверки Cloudflare Worker. Background Worker Render может не предоставлять публичный URL по умолчанию; это нормально для фонового процесса.
+
+## Что требуется до включения реальной работы Telegram
+
+Следующий отдельный этап — спроектировать защищённое хранилище сессий на пользователя, безопасный QR/login flow, привязку сессии к `telegram_accounts.session_secret_ref`, проверку прав и согласия на отправку, а затем реализовать Telethon worker. До этого этапа отправка остаётся выключенной.
+
+Интервалы в существующей D1-схеме задаются отдельно для каждого назначения, минимум 60 секунд. Реализация будущего отправителя должна уважать Telegram rate limits и `FloodWait`, а не пытаться их обходить.
